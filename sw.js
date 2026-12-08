@@ -1,5 +1,6 @@
-const CACHE='sarafit-v12.11';
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.add(new Request('./index.html',{cache:'reload'})))));
+const CACHE='sarafit-v13.1';
+const HOME=new URL('./index.html',self.location.href).href;
+self.addEventListener('install',e=>e.waitUntil((async()=>{const r=await fetch(HOME,{cache:'reload'});if(!r.ok)throw Error('App unavailable');await (await caches.open(CACHE)).put(HOME,r)})()));
 self.addEventListener('message',e=>{if(e.data?.type==='ACTIVATE')self.skipWaiting()});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('sarafit-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r}).catch(()=>caches.open(CACHE).then(c=>c.match('./index.html'))));return}e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
+self.addEventListener('activate',e=>e.waitUntil((async()=>{await Promise.all((await caches.keys()).filter(k=>k.startsWith('sarafit-')&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;if(e.request.mode==='navigate'){e.respondWith((async()=>{try{const r=await fetch(e.request,{cache:'no-store'});if(!r.ok)throw Error('Offline');const url=new URL(e.request.url);if(url.pathname===new URL('./',self.location.href).pathname||url.pathname===new URL(HOME).pathname){try{await (await caches.open(CACHE)).put(HOME,r.clone())}catch{}}return r}catch{return (await (await caches.open(CACHE)).match(HOME))||Response.error()}})());return}e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
