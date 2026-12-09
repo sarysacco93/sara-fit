@@ -1,4 +1,4 @@
-const CACHE='sarafit-v15.1';
+const CACHE='sarafit-v15.2';
 const HOME=new URL('./index.html',self.location.href).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{const r=await fetch(HOME,{cache:'reload'});if(!r.ok)throw Error('App unavailable');await (await caches.open(CACHE)).put(HOME,r)})()));
 self.addEventListener('message',e=>{if(e.data?.type==='ACTIVATE')self.skipWaiting()});
