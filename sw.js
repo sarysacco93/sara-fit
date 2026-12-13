@@ -1,4 +1,4 @@
-const CACHE='sarafit-v17.7';
+const CACHE='sarafit-v17.8';
 const HOME=new URL('./index.html',self.location.href).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{const r=await fetch(HOME,{cache:'reload'});if(!r.ok)throw Error('App unavailable');const c=await caches.open(CACHE);await c.put(HOME,r);await c.addAll(['./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'])})()));
 self.addEventListener('message',e=>{if(e.data?.type==='ACTIVATE')self.skipWaiting()});
