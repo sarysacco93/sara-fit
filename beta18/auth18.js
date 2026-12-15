@@ -39,7 +39,8 @@ async function recordConsent(value){const r=check(await client.from('bib_privacy
 async function requireConsent(){if(!granted(await consentStatus()))throw Error('Consenso cloud assente o revocato.');}
 async function fetchRow(){await requireConsent();currentRow=check(await client.from('bib_user_data').select(fields).eq('user_id',user.id).maybeSingle());return currentRow;}
 function download(data,name){if(!data)throw Error('Nessun diario disponibile');let url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-function block(reason){conflict=true;const t='Sincronizzazione in pausa — '+reason+' Esporta le copie e non cancellare nulla.';if(started)msg(t);else gateMsg(t);return false;}
+let conflictReason1831='',syncJob1831=null,syncAgain1831=false;
+function block(reason){conflict=true;conflictReason1831=reason;const t='Sincronizzazione in pausa — '+reason+' Esporta le copie e non cancellare nulla.';if(started)msg(t);else gateMsg(t);return false;}
 async function writeDiary(data,expected){await requireConsent();const h=await hash(data), payload={format:MARK,data};let result=expected?await client.from('bib_user_data').update({payload}).eq('user_id',user.id).eq('revision',expected.revision).select(fields).maybeSingle():await client.from('bib_user_data').insert({payload}).select(fields).single();const row=check(result);if(!row)throw Error('Conflitto: nessuna scrittura effettuata.');if(!isDiary(row)||await hash(row.payload.data)!==h)throw Error('Scrittura non verificata.');setMeta(row,h);currentRow=row;return row;}
 async function reconcile({initial=false,replaceProbe=false}={}){if(!cloud||conflict||changedElsewhere)return false;if(!navigator.onLine){msg('Offline · dati locali, sincronizzazione in attesa');return false;}if(!approved(await refreshMember())){deny();return false;}const row=await fetchRow(),d=localData(),m=meta();const lh=d?await hash(d):null;
 if(row&&!isDiary(row)&&!isProbe(row))return block('Formato cloud sconosciuto.');
@@ -50,9 +51,9 @@ else if(lh===rh){setMeta(row,rh);}
 else if(m&&lh===m.hash){if(!initial)return block('Dati aggiornati da un altro dispositivo. Esporta il locale e ricarica per recuperare il cloud.');put('sarafit1',JSON.stringify(row.payload.data));setMeta(row,rh);}
 else if(m&&String(row.revision)===String(m.revision)&&rh===m.hash){await writeDiary(d,row);}
 else return block('Due archivi diversi. Nessuna sovrascrittura automatica.');}
-const a=meta();msg(a?'Cloud sincronizzato · '+new Date(a.updated).toLocaleString('it-IT'):'Cloud pronto');return true;}
+const a=meta();msg(a?'Cloud sincronizzato · verifica '+new Date().toLocaleString('it-IT'):'Cloud pronto');return true;}
 async function sync(){if(syncing||!started||!cloud||conflict||changedElsewhere||accessDenied)return;syncing=true;try{await reconcile()}catch(e){msg('Cloud non confermato · '+(e.message||'errore')+' · dati conservati in locale')}finally{syncing=false;}}
-function schedule(){if(!started||!cloud||accessDenied||conflict)return;clearTimeout(timer);timer=setTimeout(sync,1300);msg('Modifiche locali · sincronizzazione in attesa');}
+function schedule(){if(!started||!cloud||accessDenied||conflict)return;syncAgain1831=true;clearTimeout(timer);timer=setTimeout(()=>{timer=null;void sync()},1300);msg('Modifiche locali · sincronizzazione in attesa');}
 function deny(){accessDenied=true;clearTimeout(timer);hidden('bibApp18');hidden('bibAccount18');show('bibPending18','Accesso non autorizzato','La tua iscrizione non è approvata. I dati locali restano sul dispositivo. Esci e accedi di nuovo dopo la riattivazione.');}
 async function lease(){if(!navigator.locks||lockRelease)return;let ready;const p=new Promise(r=>ready=r);navigator.locks.request(key('active-tab'),{ifAvailable:true},async lock=>{if(!lock){ready(false);return;}ready(true);await new Promise(r=>lockRelease=r)}).catch(()=>ready(false));if(!await p)throw Error('Chiudi l’altra scheda di questa beta per evitare conflitti.');}
 async function start(useCloud,{automatic=false}={}){
@@ -65,7 +66,8 @@ await lease();cloud=true;put('cloudConsent','yes');if(isProbe(r)&&!localData()){
 }else{await lease();cloud=false;put('cloudConsent','no');msg('Solo locale · nessuna sincronizzazione');}
 }catch(e){cloud=false;if(lockRelease){lockRelease();lockRelease=null;}throw e;}
 started=true;hidden('bibGate18');hidden('bibApp18',false);$('bibIdentity18').textContent=user.email+' · '+member.role;hidden('bibAdmin18',member.role!=='admin');$('bibExportCloud18').disabled=!cloud; $('bibSyncNow18').disabled=!cloud;
-const script=document.createElement('script');script.src='./app18.js?v=18.2.1';script.onerror=()=>{msg('App non caricata. Riapri con internet.');};document.body.appendChild(script);
+$('bibCatalog18').hidden=member.role!=='admin';try{await catalogLoad183()}catch{}
+const script=document.createElement('script');script.src='./app18.js?v=18.3.1';script.onerror=()=>{msg('App non caricata. Riapri con internet.');};document.body.appendChild(script);
 }
 // Special case: a test probe may be replaced only after explicit user confirmation.
 // Personal Garmin bridge; no Garmin secrets or bearer tokens exposed to the UI.
@@ -74,7 +76,37 @@ const garminReady=()=>!!(garminOwner()&&started&&cloud&&!accessDenied&&!changedE
 async function garminValidate(){if(!garminReady()||!approved(await refreshMember()))throw Error('Accesso Garmin non disponibile');await requireConsent();if(!garminReady())throw Error('Sincronizzazione cloud non disponibile');}
 window.BIBGarmin182={owner:garminOwner,ready:garminReady,validate:garminValidate,async call(name){if(!['garmin-health','garmin-sync'].includes(name))throw Error('Funzione non consentita');await garminValidate();const session=check(await client.auth.getSession()).session;if(!session?.access_token)throw Error('Accedi di nuovo');const res=await fetch(PROJECT+'/functions/v1/'+name,{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(60000)});const result=await res.json();if(!res.ok||result.connected!==true)throw Error('Garmin non disponibile (HTTP '+res.status+')');if(!garminReady())throw Error('Sincronizzazione non disponibile');return result;}};
 async function firstProbeSync(){if(!started||!cloud||!get('probeOK')||conflict||syncing||!localData())return false;syncing=true;try{if(!approved(await refreshMember())){deny();return true;}let r=await fetchRow();if(isProbe(r)){await writeDiary(localData(),r);remove('probeOK');msg('Cloud sincronizzato · dato di prova sostituito');return true;}remove('probeOK');return false;}catch(e){msg('Cloud non confermato · '+e.message);return true;}finally{syncing=false;}}
-const standardSync=sync;sync=async function(){if(await firstProbeSync())return;return standardSync()};
+const standardSync=sync;
+sync=function(){
+ if(syncJob1831)return syncJob1831;
+ if(!started||!cloud||conflict||changedElsewhere||accessDenied)return Promise.resolve();
+ syncJob1831=(async()=>{
+  do{
+   clearTimeout(timer);timer=null;syncAgain1831=false;
+   if(!await firstProbeSync())await standardSync();
+  }while(syncAgain1831&&started&&cloud&&!conflict&&!changedElsewhere&&!accessDenied);
+ })().catch(e=>{msg('Cloud non confermato · '+(e.message||'errore')+' · dati conservati in locale');}).finally(()=>{syncJob1831=null;});
+ return syncJob1831;
+};
+let manualBusy1831=false;
+async function manualCloudSync1831(){
+ if(manualBusy1831)return;
+ if(!started||accessDenied){msg('Accesso non disponibile. Riapri e accedi.');return;}
+ if(!cloud){msg('Sincronizzazione cloud disattivata. Verifica il consenso.');return;}
+ if(changedElsewhere){msg('Archivio modificato da un’altra scheda. Ricarica prima di continuare.');return;}
+ if(!navigator.onLine){msg('Offline · dati locali conservati. Riprova con internet.');return;}
+ const b=$('bibSyncNow18');manualBusy1831=true;b.disabled=true;b.textContent='Sincronizzazione in corso…';
+ try{
+  if(!conflict){msg('Sincronizzazione cloud in corso…');await sync();}
+  if(conflict){
+   if(conflictReason1831.startsWith('Dati aggiornati da un altro dispositivo.')){
+    msg('Il cloud contiene dati più recenti. Ricarica per recuperarli; eventuali modifiche locali saranno protette.');
+    if(confirm('Sono disponibili dati più recenti sul cloud. Ricaricare il diario? Le copie divergenti non verranno sovrascritte.'))location.reload();
+   }else msg('Sincronizzazione in pausa — '+conflictReason1831+' Esporta le copie e non cancellare nulla.');
+  }
+ }catch(e){msg('Cloud non confermato · '+(e.message||'errore')+' · dati conservati in locale');}
+ finally{manualBusy1831=false;b.textContent='Sincronizza ora';b.disabled=!cloud||accessDenied;}
+}
 async function enter(){const session=check(await client.auth.getSession()).session;if(!session){show('bibGuest18','Accedi a Built in Balance','Inserisci le credenziali del tuo account.');return;}await refreshMember();if(recovery){show('bibRecover18','Scegli una nuova password','Imposta la password per il tuo account.');return;}if(!approved(member)){show('bibPending18','Iscrizione '+(member?.status==='suspended'?'sospesa':member?.status==='rejected'?'rifiutata':'in attesa'),'Email '+(member?.email_verified?'verificata':'da verificare')+'. Attendi l’approvazione dell’amministratrice.');return;}
 if(started)return;let hasLocal=!!localRaw();$('bibSetupInfo18').textContent='Accesso approvato: '+user.email+'. '+(hasLocal?'Archivio beta locale presente.':'Nessun archivio beta locale. Il vecchio diario non viene importato automaticamente.');const consent=await consentStatus();$('bibConsent18').checked=granted(consent);show('bibSetup18','Il tuo archivio personale','Scegli come salvare i dati in questa beta.');
 // Consent is account-wide. Respect a deliberate local-only choice on this device.
@@ -86,7 +118,81 @@ if(granted(consent)&&get('cloudConsent')!=='no'){
 async function members(){if(!started||!approved(await refreshMember())){deny();return;}if(member.role!=='admin')return;const arr=check(await client.from('bib_memberships').select(authFields).order('email'));const node=$('bibMembers18');node.replaceChildren();for(const m of arr){const el=document.createElement('div');el.className='bibMember18';const t=document.createElement('p');t.textContent=(m.email||'Email non disponibile')+' · '+m.role+' · '+m.status+' · '+(m.email_verified?'verificata':'non verificata');el.append(t);if(m.role==='member'){for(const [v,l] of [['approved','Approva'],['pending','Rimetti in attesa'],['suspended','Sospendi'],['rejected','Rifiuta']]){if(v===m.status||(v==='approved'&&!m.email_verified))continue;const b=document.createElement('button');b.textContent=l;b.onclick=()=>task(async()=>{if(!confirm(l+' '+m.email+'?'))return;const r=check(await client.from('bib_memberships').update({status:v}).eq('user_id',m.user_id).select('status').maybeSingle());if(!r)throw Error('Modifica non autorizzata');await members();});el.append(b);}}node.append(el);}}
 async function logout(){if(started&&cloud){await sync();if(!confirm('Uscire? Le modifiche non sincronizzate restano solo su questo dispositivo.'))return;}check(await client.auth.signOut({scope:'local'}));location.reload();}
 async function updatePrivacy(){const c=await consentStatus();$('bibConsentState18').textContent=c?'Ultima scelta: '+(granted(c)?'consenso attivo':'consenso non attivo')+' · '+new Date(c.recorded_at).toLocaleString('it-IT'):'Nessun consenso registrato';$('bibRevoke18').disabled=!granted(c);}
-window.BIB18={openAccount(){if(!started||accessDenied)return;hidden('bibAccount18',false);task(async()=>{await updatePrivacy();if(member.role==='admin')await members();});}};
+// Shared catalog is separate from all personal diary data.
+let catalogRows183=[],catalogEdit183=null,catalogLoading183=null;
+const catalogAdmin183=()=>!!(started&&!accessDenied&&!changedElsewhere&&approved(member)&&member.role==='admin');
+async function catalogLoad183(){
+ if(!started||accessDenied||changedElsewhere)return;
+ if(catalogLoading183)return catalogLoading183;
+ catalogLoading183=(async()=>{
+  const r=await client.from('bib_catalog').select('id,kind,name,unit,portion,kcal,protein,carbs,fat,notes,published').order('name').limit(1000).abortSignal(AbortSignal.timeout(8000));
+  if(r.error)throw r.error;
+  if(!started||accessDenied||changedElsewhere)return;
+  catalogRows183=r.data||[];
+  window.BIBCatalog183.rows=catalogRows183.filter(x=>x.published);
+  window.dispatchEvent(new Event('bib-catalog-183'));
+ })();
+ try{return await catalogLoading183;}finally{catalogLoading183=null;}
+}
+function catalogStatus183(t){$('catStatus183').textContent=t;}
+function catalogForm183(row=null){
+ catalogEdit183=row?.id||null;
+ const f=$('catForm183');f.reset();
+ for(const k of ['kind','name','unit','portion','kcal','protein','carbs','fat','notes'])if(row)f.elements.namedItem(k).value=row[k]??'';
+ f.elements.namedItem('published').checked=row?row.published:true;
+ $('catSave183').textContent=row?'Salva modifiche':'Pubblica / salva';
+ $('catBasis183').textContent=f.elements.kind.value==='recipe'?'Valori nutrizionali per la porzione intera':'Valori nutrizionali per 100 g / 100 ml';
+}
+function catalogDraw183(){
+ const host=$('catList183');host.replaceChildren();
+ const q=$('catSearch183').value.trim().toLowerCase();
+ for(const row of catalogRows183.filter(x=>x.name.toLowerCase().includes(q))){
+  const el=document.createElement('div');el.className='bibMember18';
+  const title=document.createElement('b');title.textContent=(row.kind==='recipe'?'Ricetta · ':'')+row.name;
+  const meta=document.createElement('small');meta.textContent=`${row.published?'Pubblicato':'Bozza / archiviato'} · ${row.portion} ${row.unit} · ${Math.round(row.kind==='recipe'?row.kcal:row.kcal*row.portion/100)} kcal a porzione`;
+  const b=document.createElement('button');b.type='button';b.textContent='Modifica';b.onclick=()=>{catalogForm183(row);$('catForm183').scrollIntoView({block:'start'});};
+  const p=document.createElement('button');p.type='button';p.textContent=row.published?'Archivia':'Pubblica';p.onclick=async()=>{if(!confirm((row.published?'Archiviare ':'Pubblicare ')+row.name+'?'))return;await catalogWrite183({published:!row.published},row.id);};
+  el.append(title,document.createElement('br'),meta,b,p);host.append(el);
+ }
+ if(!host.children.length)host.textContent='Nessun contenuto trovato.';
+}
+let catalogWriting183=false;
+async function catalogWrite183(values,id){
+ if(catalogWriting183)return;
+ catalogWriting183=true; $('catSave183').disabled=true;
+ try{
+  if(!approved(await refreshMember())||!catalogAdmin183())throw Error('Modifica non autorizzata');
+  const req=id?client.from('bib_catalog').update(values).eq('id',id):client.from('bib_catalog').insert(values);
+  const r=await req.select('id').single();if(r.error||!r.data)throw Error(r.error?.message||'Salvataggio non confermato');
+  await catalogLoad183();catalogDraw183();catalogForm183();catalogStatus183('Salvato. Le utenti vedranno i contenuti pubblicati al prossimo accesso.');
+ }catch(e){catalogStatus183('Operazione non confermata: '+(e.message||'errore'));}
+ finally{catalogWriting183=false;$('catSave183').disabled=false;}
+}
+async function catalogOpen183(){
+ if(!catalogAdmin183())return;
+ $('bibCatalog18').hidden=false;$('catDetails183').open=true;catalogStatus183('Caricamento…');
+ try{await catalogLoad183();catalogDraw183();catalogStatus183('');}catch(e){catalogStatus183('Catalogo non disponibile: '+(e.message||'errore'));}
+}
+window.BIBCatalog183={rows:[],admin:catalogAdmin183,open(){if(!catalogAdmin183())return;window.BIB18.openAccount();catalogOpen183();$('bibCatalog18').scrollIntoView({block:'start'});}};
+$('catSearch183').oninput=catalogDraw183;
+$('catNew183').onclick=()=>catalogForm183();
+$('catRefresh183').onclick=catalogOpen183;
+$('catForm183').elements.kind.onchange=()=>{$('catBasis183').textContent=$('catForm183').elements.kind.value==='recipe'?'Valori nutrizionali per la porzione intera':'Valori nutrizionali per 100 g / 100 ml';};
+$('catForm183').onsubmit=e=>{
+ e.preventDefault();const f=e.currentTarget;if(!f.reportValidity())return;
+ const v={};for(const k of ['kind','name','unit','notes'])v[k]=f.elements.namedItem(k).value.trim();
+ for(const k of ['portion','kcal','protein','carbs','fat'])v[k]=Number(f.elements.namedItem(k).value);
+ v.published=f.elements.published.checked;
+ if(!v.name||!Number.isFinite(v.portion)||v.portion<=0||['kcal','protein','carbs','fat'].some(k=>!Number.isFinite(v[k])||v[k]<0)){catalogStatus183('Controlla nome, porzione e valori.');return;}
+ if(v.kind==='food'&&(v.kcal>1000||['protein','carbs','fat'].some(k=>v[k]>100))){catalogStatus183('Per gli alimenti inserisci i valori per 100 g/ml.');return;}
+ if(v.kind==='recipe'&&!v.notes){catalogStatus183('Inserisci ingredienti e preparazione.');return;}
+ catalogWrite183(v,catalogEdit183);
+};
+// Refresh catalog when returning to the app; never overwrite a private diary.
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&started)catalogLoad183().catch(()=>{});});
+window.addEventListener('online',()=>{if(started)catalogLoad183().catch(()=>{});});
+
+window.BIB18={version:'18.3.1',openAccount(){if(!started||accessDenied)return;hidden('bibAccount18',false);task(async()=>{await updatePrivacy();if(member.role==='admin'){await members();$('bibCatalog18').hidden=false;if($('catDetails183').open)await catalogOpen183();}else $('bibCatalog18').hidden=true;});}};
 $('bibLogin18').onclick=()=>task(async()=>{check(await client.auth.signInWithPassword({email:$('bibEmail18').value.trim(),password:$('bibPass18').value}));$('bibPass18').value='';await enter()});
 function passwordOK(p){if(p.length<12||!/[A-Z]/.test(p)||!/[a-z]/.test(p)||!/[0-9]/.test(p)||!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?`~]/.test(p))throw Error('Usa almeno 12 caratteri, con maiuscola, minuscola, numero e simbolo.');}
 $('bibSignup18').onclick=()=>task(async()=>{const p=$('bibPass18').value;passwordOK(p);if(!$('bibAdult18').checked)throw Error('Conferma di essere maggiorenne e di aver letto l’informativa.');check(await client.auth.signUp({email:$('bibEmail18').value.trim(),password:p,options:{emailRedirectTo:URL18}}));$('bibPass18').value='';gateMsg('Se l’iscrizione è disponibile, riceverai una email di conferma. Controlla anche lo spam.')});
@@ -98,7 +204,7 @@ $('bibStart18').onclick=()=>task(()=>start(true));$('bibLocal18').onclick=()=>ta
 $('bibImportBtn18').onclick=()=>task(async()=>{if(started||!approved(await refreshMember()))throw Error('Accesso non autorizzato');let f=$('bibImport18').files[0];if(!f)throw Error('Seleziona un file JSON');if(localRaw())throw Error('Archivio locale beta già presente: importazione bloccata.');let row=check(await client.from('bib_user_data').select('revision').eq('user_id',user.id).maybeSingle());if(row)throw Error('Archivio cloud presente: ripristinalo, non importare sopra.');let d=JSON.parse(await f.text());if(!valid(d))throw Error('Backup non valido');if(!confirm('Confermi che il file appartiene a '+user.email+'? Verrà copiato soltanto nell’archivio locale della beta.'))return;put('sarafit1',JSON.stringify(d));gateMsg('Copia importata in locale. Nessun dato cloud modificato.');});
 $('bibGateLocalExport18').onclick=()=>task(async()=>download(localData(),'BIB-beta-locale.json'));
 $('bibGateCloudExport18').onclick=()=>task(async()=>{if(!approved(await refreshMember()))throw Error('Accesso non autorizzato');let r=await fetchRow();if(!isDiary(r))throw Error('Nessun diario cloud disponibile.');download(r.payload.data,'BIB-beta-cloud.json')});
-$('bibClose18').onclick=()=>hidden('bibAccount18');$('bibSyncNow18').onclick=()=>task(sync);
+$('bibClose18').onclick=()=>hidden('bibAccount18');$('bibSyncNow18').onclick=()=>{void manualCloudSync1831()};
 $('bibExport18').onclick=()=>task(async()=>download(localData(),'BIB-beta-locale.json'));
 $('bibExportCloud18').onclick=()=>task(async()=>{if(!approved(await refreshMember())){deny();return;}let r=await fetchRow();if(!isDiary(r))throw Error('Nessun diario cloud disponibile.');download(r.payload.data,'BIB-beta-cloud.json')});
 $('bibRevoke18').onclick=()=>task(async()=>{if(!confirm('Revocare il consenso cloud? La sincronizzazione si fermerà su questa versione. Il diario locale resterà sul dispositivo. Per cancellare la copia cloud contatta il titolare; il blocco lato server è ancora da collaudare.'))return;if(syncing)throw Error('Sincronizzazione in corso: riprova al termine.');cloud=false;clearTimeout(timer);await recordConsent(false);put('cloudConsent','no');$('bibSyncNow18').disabled=true;$('bibExportCloud18').disabled=true;await updatePrivacy();msg('Consenso revocato · sincronizzazione disattivata. Il diario locale è conservato.');});
