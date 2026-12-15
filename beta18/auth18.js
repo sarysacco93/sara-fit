@@ -65,7 +65,7 @@ await lease();cloud=true;put('cloudConsent','yes');if(isProbe(r)&&!localData()){
 }else{await lease();cloud=false;put('cloudConsent','no');msg('Solo locale · nessuna sincronizzazione');}
 }catch(e){cloud=false;if(lockRelease){lockRelease();lockRelease=null;}throw e;}
 started=true;hidden('bibGate18');hidden('bibApp18',false);$('bibIdentity18').textContent=user.email+' · '+member.role;hidden('bibAdmin18',member.role!=='admin');$('bibExportCloud18').disabled=!cloud; $('bibSyncNow18').disabled=!cloud;
-const script=document.createElement('script');script.src='./app18.js?v=18.2';script.onerror=()=>{msg('App non caricata. Riapri con internet.');};document.body.appendChild(script);
+const script=document.createElement('script');script.src='./app18.js?v=18.2.1';script.onerror=()=>{msg('App non caricata. Riapri con internet.');};document.body.appendChild(script);
 }
 // Special case: a test probe may be replaced only after explicit user confirmation.
 // Personal Garmin bridge; no Garmin secrets or bearer tokens exposed to the UI.
