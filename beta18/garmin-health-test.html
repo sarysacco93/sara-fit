@@ -11,18 +11,27 @@
 </style>
 </head>
 <body><main>
-<small>BUILT IN BALANCE</small><h1>Test salute e recupero Garmin</h1>
+<small>BUILT IN BALANCE</small><h1>Test valori Garmin</h1>
 <p>Apri prima il tuo diario con il tuo account personale, nello stesso browser. Poi premi il pulsante qui sotto.</p>
 <button id="test">Verifica dati salute Garmin</button>
-<pre id="result" role="status" aria-live="polite">Test non ancora eseguito.</pre>
+<pre id="result" role="status" aria-live="polite">Test non ancora eseguito.</pre><details id="private" hidden><summary>Mostra valori personali (solo per te)</summary><pre id="values"></pre></details>
 <a href="./index.html">Torna al diario</a>
-<footer>Pagina temporanea di collaudo. Mostra solo la disponibilita delle categorie e i nomi dei campi, senza valori di salute o credenziali. Non modifica il diario.</footer>
+<footer>Pagina temporanea di collaudo. Il riepilogo mostra solo i campi popolati, senza valori personali. I valori sono consultabili separatamente in questa pagina; non vengono salvati nel diario. Non condividere la sezione dei valori se non lo desideri.</footer>
 </main><script>
 'use strict';
 const button=document.getElementById('test');
 const output=document.getElementById('result');
+const privatePanel=document.getElementById('private');
+const values=document.getElementById('values');
+function populatedPaths(v,p='',out=new Set()){
+ if(Array.isArray(v)){for(const x of v)populatedPaths(x,p+'[]',out);}
+ else if(v&&typeof v==='object'){for(const [k,x] of Object.entries(v))populatedPaths(x,p?p+'.'+k:k,out);}
+ else if(v!==null&&v!==undefined&&v!==''&&(typeof v!=='number'||Number.isFinite(v)))out.add(p);
+ return out;
+}
 button.addEventListener('click',async()=>{
  button.disabled=true;
+ privatePanel.hidden=true;privatePanel.open=false;values.textContent='';
  output.textContent='Verifica categorie Garmin in corso...';
  try {
   if(location.origin!=='https://sarysacco93.github.io'||location.pathname!=='/sara-fit/beta18/garmin-health-test.html'){
@@ -46,18 +55,21 @@ button.addEventListener('click',async()=>{
    if(!result.results||typeof result.results!=='object'||Array.isArray(result.results)){
     lines.push('Nessun risultato per categoria. Controlla il deploy della funzione.');
    }else{
-    let count=0;
+    let count=0;const privateValues={};
     for(const [key,name] of Object.entries(names)){
      const item=result.results[key];
      if(!item||typeof item!=='object'){lines.push(name+': non restituito');continue;}
-     if(item.available===true)count++;
+     const paths=[...populatedPaths(item.data)].filter(Boolean);
+     if(paths.length)count++;
+     if(paths.length)privateValues[name]=item.data;
      const status=Number.isInteger(item.status)?' (HTTP '+item.status+')':'';
-     lines.push('',name+': '+(item.available===true?'DISPONIBILE':'NON CONFERMATO')+status);
+     lines.push('',name+': '+(paths.length?'VALORI PRESENTI':'NESSUN VALORE SELEZIONATO')+status);
      if(item.error==='Request failed')lines.push('Richiesta non riuscita');
-     if(Array.isArray(item.fields)&&item.fields.length)lines.push('Campi: '+item.fields.filter(x=>typeof x==='string').slice(0,100).map(x=>x.slice(0,100)).join(', '));
+     if(paths.length)lines.push('Campi popolati: '+paths.slice(0,120).join(', '));
     }
-    lines.splice(3,1,'Categorie con risposta non vuota: '+count+'/14');
-    lines.push('','Una risposta non vuota non garantisce che tutte le misurazioni siano presenti.');
+    lines.splice(3,1,'Categorie con valori selezionati: '+count+'/14');
+    lines.push('','I campi popolati non garantiscono valori validi o misurazioni effettive. Verifica i valori con Garmin Connect.');
+    if(count){values.textContent=JSON.stringify(privateValues,null,2);privatePanel.hidden=false;}
    }
   }
   output.textContent=lines.join('\n');
