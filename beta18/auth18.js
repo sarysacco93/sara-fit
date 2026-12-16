@@ -17,7 +17,7 @@ window.bibStore18={getItem:get,setItem:(k,v)=>{if(accessDenied||changedElsewhere
 window.bibOpenDB18=(name,version)=>indexedDB.open(key(name),version);
 const gateMsg=t=>$('bibNotice18').textContent=t;
 function msg(t){$('bibAccountNotice18').textContent=t;$('bibSync18').textContent=t;}
-function show(which,title,text){for(const id of ['bibGuest18','bibPending18','bibRecover18','bibSetup18'])hidden(id,id!==which);$('bibGateTitle18').textContent=title;gateMsg(text);hidden('bibGate18',false);hidden('bibApp18');hidden('bibAccount18');}
+function show(which,title,text){$('bibCheck18').textContent=title==='Connessione da verificare'?'Riprova accesso':'Verifica stato';for(const id of ['bibGuest18','bibPending18','bibRecover18','bibSetup18'])hidden(id,id!==which);$('bibGateTitle18').textContent=title;gateMsg(text);hidden('bibGate18',false);hidden('bibApp18');hidden('bibAccount18');}
 function fail(e){const t=e?.message||String(e);if(started)msg('Operazione non riuscita: '+t);else gateMsg('Operazione non riuscita: '+t);}
 async function task(fn){if(busy)return;busy=true;try{await fn()}catch(e){fail(e)}finally{busy=false}}
 const authFields='user_id,email,role,status,email_verified';
@@ -67,7 +67,7 @@ await lease();cloud=true;put('cloudConsent','yes');if(isProbe(r)&&!localData()){
 }catch(e){cloud=false;if(lockRelease){lockRelease();lockRelease=null;}throw e;}
 started=true;hidden('bibGate18');hidden('bibApp18',false);$('bibIdentity18').textContent=user.email+' · '+member.role;hidden('bibAdmin18',member.role!=='admin');$('bibExportCloud18').disabled=!cloud; $('bibSyncNow18').disabled=!cloud;
 $('bibCatalog18').hidden=member.role!=='admin';try{await catalogLoad183()}catch{}
-const script=document.createElement('script');script.src='./app18.js?v=18.3.1';script.onerror=()=>{msg('App non caricata. Riapri con internet.');};document.body.appendChild(script);
+const script=document.createElement('script');script.src='./app18.js?v=18.4.1';script.onerror=()=>{msg('App non caricata. Riapri con internet.');};document.body.appendChild(script);
 }
 // Special case: a test probe may be replaced only after explicit user confirmation.
 // Personal Garmin bridge; no Garmin secrets or bearer tokens exposed to the UI.
@@ -88,6 +88,22 @@ sync=function(){
  })().catch(e=>{msg('Cloud non confermato · '+(e.message||'errore')+' · dati conservati in locale');}).finally(()=>{syncJob1831=null;});
  return syncJob1831;
 };
+/* 18.4.1: verify a newly saved profile against the same cloud diary.
+   Keep the existing revision checks, approval gate, consent and local copy. */
+async function confirmProfileSaved1841(){
+ if(!started||accessDenied||changedElsewhere)return 'pending';
+ if(!cloud)return 'local';
+ if(conflict||!navigator.onLine)return 'pending';
+ let timeout;
+ try{
+  const finished=await Promise.race([sync().then(()=>true),new Promise(resolve=>timeout=setTimeout(()=>resolve(false),15000))]);
+  if(!finished||!started||!cloud||conflict||changedElsewhere||accessDenied)return 'pending';
+  const d=localData(),m=meta();
+  if(!d?.journey178||!m||!isDiary(currentRow)||String(currentRow.revision)!==String(m.revision))return 'pending';
+  const h=await hash(d);
+  return m.hash===h&&await hash(currentRow.payload.data)===h?'cloud':'pending';
+ }catch{return 'pending'}finally{clearTimeout(timeout)}
+}
 let manualBusy1831=false;
 async function manualCloudSync1831(){
  if(manualBusy1831)return;
@@ -110,14 +126,18 @@ async function manualCloudSync1831(){
 async function enter(){const session=check(await client.auth.getSession()).session;if(!session){show('bibGuest18','Accedi a Built in Balance','Inserisci le credenziali del tuo account.');return;}await refreshMember();if(recovery){show('bibRecover18','Scegli una nuova password','Imposta la password per il tuo account.');return;}if(!approved(member)){show('bibPending18','Iscrizione '+(member?.status==='suspended'?'sospesa':member?.status==='rejected'?'rifiutata':'in attesa'),'Email '+(member?.email_verified?'verificata':'da verificare')+'. Attendi l’approvazione dell’amministratrice.');return;}
 if(started)return;let hasLocal=!!localRaw();$('bibSetupInfo18').textContent='Accesso approvato: '+user.email+'. '+(hasLocal?'Archivio beta locale presente.':'Nessun archivio beta locale. Il vecchio diario non viene importato automaticamente.');const consent=await consentStatus();$('bibConsent18').checked=granted(consent);show('bibSetup18','Il tuo archivio personale','Scegli come salvare i dati in questa beta.');
 // Consent is account-wide. Respect a deliberate local-only choice on this device.
-if(granted(consent)&&get('cloudConsent')!=='no'){
+if(get('reviewCloudChoice')==='yes'){remove('reviewCloudChoice');gateMsg('Scegli come salvare il diario. I dati esistenti sono conservati.');return;}
+if(get('cloudConsent')==='no'){
+ gateMsg('Preferenza locale già registrata · apertura del diario…');
+ try{await start(false,{automatic:true});}catch(e){if(!accessDenied)gateMsg('Apertura locale non riuscita: '+(e.message||'errore')+'. Riprova. Nessun dato cancellato.');}
+}else if(granted(consent)){
  gateMsg('Consenso già registrato · apertura del diario cloud…');
- try{await start(true,{automatic:true});}catch(e){if(!accessDenied){$('bibConsent18').checked=false;gateMsg('Apertura cloud non riuscita: '+(e.message||'errore')+'. Verifica la connessione o ricarica. Nessun dato cancellato.');}}
+ try{await start(true,{automatic:true});}catch(e){if(!accessDenied){$('bibConsent18').checked=granted(consent);gateMsg('Apertura cloud non riuscita: '+(e.message||'errore')+'. Verifica la connessione o ricarica. Nessun dato cancellato.');}}
 }
 }
 async function members(){if(!started||!approved(await refreshMember())){deny();return;}if(member.role!=='admin')return;const arr=check(await client.from('bib_memberships').select(authFields).order('email'));const node=$('bibMembers18');node.replaceChildren();for(const m of arr){const el=document.createElement('div');el.className='bibMember18';const t=document.createElement('p');t.textContent=(m.email||'Email non disponibile')+' · '+m.role+' · '+m.status+' · '+(m.email_verified?'verificata':'non verificata');el.append(t);if(m.role==='member'){for(const [v,l] of [['approved','Approva'],['pending','Rimetti in attesa'],['suspended','Sospendi'],['rejected','Rifiuta']]){if(v===m.status||(v==='approved'&&!m.email_verified))continue;const b=document.createElement('button');b.textContent=l;b.onclick=()=>task(async()=>{if(!confirm(l+' '+m.email+'?'))return;const r=check(await client.from('bib_memberships').update({status:v}).eq('user_id',m.user_id).select('status').maybeSingle());if(!r)throw Error('Modifica non autorizzata');await members();});el.append(b);}}node.append(el);}}
 async function logout(){if(started&&cloud){await sync();if(!confirm('Uscire? Le modifiche non sincronizzate restano solo su questo dispositivo.'))return;}check(await client.auth.signOut({scope:'local'}));location.reload();}
-async function updatePrivacy(){const c=await consentStatus();$('bibConsentState18').textContent=c?'Ultima scelta: '+(granted(c)?'consenso attivo':'consenso non attivo')+' · '+new Date(c.recorded_at).toLocaleString('it-IT'):'Nessun consenso registrato';$('bibRevoke18').disabled=!granted(c);}
+async function updatePrivacy(){const c=await consentStatus();$('bibConsentState18').textContent=c?'Ultima scelta: '+(granted(c)?'consenso attivo':'consenso non attivo')+' · '+new Date(c.recorded_at).toLocaleString('it-IT'):'Nessun consenso registrato';$('bibRevoke18').disabled=!granted(c);$('bibEnableCloud18').hidden=cloud;}
 // Shared catalog is separate from all personal diary data.
 let catalogRows183=[],catalogEdit183=null,catalogLoading183=null;
 const catalogAdmin183=()=>!!(started&&!accessDenied&&!changedElsewhere&&approved(member)&&member.role==='admin');
@@ -189,10 +209,10 @@ $('catForm183').onsubmit=e=>{
  catalogWrite183(v,catalogEdit183);
 };
 // Refresh catalog when returning to the app; never overwrite a private diary.
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&started)catalogLoad183().catch(()=>{});});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&started){catalogLoad183().catch(()=>{});if(cloud&&syncAgain1831&&navigator.onLine)void sync();}});
 window.addEventListener('online',()=>{if(started)catalogLoad183().catch(()=>{});});
 
-window.BIB18={version:'18.3.1',openAccount(){if(!started||accessDenied)return;hidden('bibAccount18',false);task(async()=>{await updatePrivacy();if(member.role==='admin'){await members();$('bibCatalog18').hidden=false;if($('catDetails183').open)await catalogOpen183();}else $('bibCatalog18').hidden=true;});}};
+window.BIB18={version:'18.4.1',confirmProfileSaved:confirmProfileSaved1841,openAccount(){if(!started||accessDenied)return;hidden('bibAccount18',false);task(async()=>{await updatePrivacy();if(member.role==='admin'){await members();$('bibCatalog18').hidden=false;if($('catDetails183').open)await catalogOpen183();}else $('bibCatalog18').hidden=true;});}};
 $('bibLogin18').onclick=()=>task(async()=>{check(await client.auth.signInWithPassword({email:$('bibEmail18').value.trim(),password:$('bibPass18').value}));$('bibPass18').value='';await enter()});
 function passwordOK(p){if(p.length<12||!/[A-Z]/.test(p)||!/[a-z]/.test(p)||!/[0-9]/.test(p)||!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?`~]/.test(p))throw Error('Usa almeno 12 caratteri, con maiuscola, minuscola, numero e simbolo.');}
 $('bibSignup18').onclick=()=>task(async()=>{const p=$('bibPass18').value;passwordOK(p);if(!$('bibAdult18').checked)throw Error('Conferma di essere maggiorenne e di aver letto l’informativa.');check(await client.auth.signUp({email:$('bibEmail18').value.trim(),password:p,options:{emailRedirectTo:URL18}}));$('bibPass18').value='';gateMsg('Se l’iscrizione è disponibile, riceverai una email di conferma. Controlla anche lo spam.')});
@@ -207,6 +227,7 @@ $('bibGateCloudExport18').onclick=()=>task(async()=>{if(!approved(await refreshM
 $('bibClose18').onclick=()=>hidden('bibAccount18');$('bibSyncNow18').onclick=()=>{void manualCloudSync1831()};
 $('bibExport18').onclick=()=>task(async()=>download(localData(),'BIB-beta-locale.json'));
 $('bibExportCloud18').onclick=()=>task(async()=>{if(!approved(await refreshMember())){deny();return;}let r=await fetchRow();if(!isDiary(r))throw Error('Nessun diario cloud disponibile.');download(r.payload.data,'BIB-beta-cloud.json')});
+$('bibEnableCloud18').onclick=()=>task(async()=>{if(!started||accessDenied||cloud)return;if(!confirm('Rivedere la scelta di sincronizzazione? Il diario locale resta sul dispositivo.'))return;put('reviewCloudChoice','yes');location.reload();});
 $('bibRevoke18').onclick=()=>task(async()=>{if(!confirm('Revocare il consenso cloud? La sincronizzazione si fermerà su questa versione. Il diario locale resterà sul dispositivo. Per cancellare la copia cloud contatta il titolare; il blocco lato server è ancora da collaudare.'))return;if(syncing)throw Error('Sincronizzazione in corso: riprova al termine.');cloud=false;clearTimeout(timer);await recordConsent(false);put('cloudConsent','no');$('bibSyncNow18').disabled=true;$('bibExportCloud18').disabled=true;await updatePrivacy();msg('Consenso revocato · sincronizzazione disattivata. Il diario locale è conservato.');});
 $('bibChange18').onclick=()=>task(async()=>{check(await client.auth.resetPasswordForEmail(user.email,{redirectTo:URL18}));msg('Link di cambio password richiesto. Controlla la tua email.');});
 window.addEventListener('online',()=>{if(started)sync()});
@@ -214,7 +235,7 @@ window.addEventListener('storage',e=>{if(started&&e.key===key('sarafit1')){chang
 setInterval(async()=>{if(!started||accessDenied||!navigator.onLine||busy||syncing)return;try{if(!approved(await refreshMember())){deny();return;}if(cloud)await sync();}catch(e){msg('Verifica non riuscita · dati locali conservati');}},20000);
 if(!window.supabase){show('bibGuest18','Connessione non disponibile','Riapri con Internet. La beta non avvia il diario senza verifica online.');return;}
 const linkType=new URLSearchParams(location.hash.slice(1)).get('type');recovery=['recovery','invite'].includes(linkType);
-client=window.supabase.createClient(PROJECT,KEY,{auth:{storageKey:'bib18-session-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+client=window.supabase.createClient(PROJECT,KEY,{auth:{storageKey:'bib18-session-v1',storage:nativeStore,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
 client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')recovery=true;if(event==='SIGNED_OUT'&&started){accessDenied=true;hidden('bibApp18');hidden('bibAccount18');location.reload();}});
-(async()=>{busy=true;try{await enter()}catch(e){show('bibGuest18','Accesso non disponibile',e.message||'Errore di connessione. Riprova.')}finally{busy=false}})();
+(async()=>{busy=true;try{await enter()}catch(e){show('bibPending18','Connessione da verificare','La verifica dell’accesso non è riuscita. Riprova con internet; non serve reinserire i dati finché la sessione è ancora disponibile. '+(e.message||''))}finally{busy=false}})();
 })();
