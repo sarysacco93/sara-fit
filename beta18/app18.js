@@ -275,7 +275,7 @@ builder1211=function(i){let s=selection1211(i),r=build1211(i),t=totals9(r.a.map(
 function resetVeg131(i){if(storageError127)return alert('Archivio protetto');(day().builder1211??={})[i]={...selection1211(i),v:[]};save();render()}
 const selectBase131=selection1211;selection1211=function(i,z=date){let s=selectBase131(i,z);return {...s,v:Array.isArray(s.v)?s.v.filter(n=>Object.hasOwn(veg1211,n)):[]}};
 const mealPanel131=foodPanel122;foodPanel122=function(){return mealPanel131().replace(/<article class="meal122">(<small>Colazione(?:[^<]*)<\/small>)/g,`<article class="meal122">${foodPic131(0)}$1`).replace(/<article class="meal122">(<small>Merenda \/ pre-workout(?:[^<]*)<\/small>)/g,`<article class="meal122">$1`)};
-const renderBase131=render;render=function(){renderBase131();let m=document.getElementById('main');if(screen12==='Progressi'&&sub12==='Settimana'){let a=bodyData131().filter(x=>x.date<=date),x=a.at(-1),summary=`<section><span class="eyebrow">COMPOSIZIONE CORPOREA</span><h3>${x?'Ultima rilevazione · '+esc(x.date):'Nessuna rilevazione'}</h3><div class="dash131">${[['Peso','weight','kg'],['Massa grassa','fat','%'],['Acqua','water','%'],['Muscoli','muscle','%'],['Metabolismo basale','bmr','kcal']].map(([n,k,u])=>stat131(n,Number.isFinite(x?.[k])?x[k]+' '+u:'—')).join('')}</div><button class="primary wide12" onclick="go12('Progressi','Corpo')">Registra / importa bilancia</button></section>`;m.querySelector('.tabs12')?.insertAdjacentHTML('afterend',summary+progressCards131()+`<section><h3>Mappa muscolare e diario fisico</h3><div class="tiles131"><button class="tile131" onclick="go12('Registra','Check')">${icon131('Heart')}<b>Mappa muscolare</b><small>Valuta il recupero</small></button><button class="tile131" onclick="go12('Progressi','Misure')">${icon131('Weight')}<b>Diario fisico</b><small>Misure e circonferenze</small></button></div></section>`)}if(screen12==='Profilo'){m.insertAdjacentHTML('afterbegin',`<section class="profile131"><span class="eyebrow">TRAIN. FUEL. RECOVER.</span><h2>Il mio profilo</h2><p>Road to HYROX · Allenamento personale</p><div class="dash131">${stat131('Sessioni registrate',profileSessionCount1831())}${stat131('Versione',window.BIB18?.version||'18.4.2')}</div></section><section class="settings131"><h3>Accesso rapido</h3><button onclick="window.BIB18.openAccount()">${icon131('Registra')} Account e backup</button><button onclick="go12('Registra','Watch')">${icon131('Watch')} Importa Apple Watch</button><button onclick="go12('Progressi','Settimana')">${icon131('Progressi')} Report settimanale</button><small>Account, backup e sincronizzazione: usa la nuvola in alto.</small></section>`)}if(screen12==='Oggi'&&!guide){let hero=m.querySelector('.hero131');if(hero){let buttons=[...hero.querySelectorAll('button')];let preview=buttons.filter(b=>b.textContent.toLowerCase().includes('anteprima allenamento'));if(preview.length>1)preview[0].remove();if(isRest1210()){let rest=[...hero.querySelectorAll('button')].find(b=>/giorno di riposo/i.test(b.textContent));if(rest)rest.classList.add('primary')}}}navDraw12()};
+const renderBase131=render;render=function(){renderBase131();let m=document.getElementById('main');if(screen12==='Progressi'&&sub12==='Settimana'){let a=bodyData131().filter(x=>x.date<=date),x=a.at(-1),summary=`<section><span class="eyebrow">COMPOSIZIONE CORPOREA</span><h3>${x?'Ultima rilevazione · '+esc(x.date):'Nessuna rilevazione'}</h3><div class="dash131">${[['Peso','weight','kg'],['Massa grassa','fat','%'],['Acqua','water','%'],['Muscoli','muscle','%'],['Metabolismo basale','bmr','kcal']].map(([n,k,u])=>stat131(n,Number.isFinite(x?.[k])?x[k]+' '+u:'—')).join('')}</div><button class="primary wide12" onclick="go12('Progressi','Corpo')">Registra / importa bilancia</button></section>`;m.querySelector('.tabs12')?.insertAdjacentHTML('afterend',summary+progressCards131()+`<section><h3>Mappa muscolare e diario fisico</h3><div class="tiles131"><button class="tile131" onclick="go12('Registra','Check')">${icon131('Heart')}<b>Mappa muscolare</b><small>Valuta il recupero</small></button><button class="tile131" onclick="go12('Progressi','Misure')">${icon131('Weight')}<b>Diario fisico</b><small>Misure e circonferenze</small></button></div></section>`)}if(screen12==='Profilo'){m.insertAdjacentHTML('afterbegin',`<section class="profile131"><span class="eyebrow">TRAIN. FUEL. RECOVER.</span><h2>Il mio profilo</h2><p>Road to HYROX · Allenamento personale</p><div class="dash131">${stat131('Sessioni registrate',profileSessionCount1831())}${stat131('Versione',window.BIB18?.version||'18.5')}</div></section><section class="settings131"><h3>Accesso rapido</h3><button onclick="window.BIB18.openAccount()">${icon131('Registra')} Account e backup</button><button onclick="go12('Registra','Watch')">${icon131('Watch')} Importa Apple Watch</button><button onclick="go12('Progressi','Settimana')">${icon131('Progressi')} Report settimanale</button><small>Account, backup e sincronizzazione: usa la nuvola in alto.</small></section>`)}if(screen12==='Oggi'&&!guide){let hero=m.querySelector('.hero131');if(hero){let buttons=[...hero.querySelectorAll('button')];let preview=buttons.filter(b=>b.textContent.toLowerCase().includes('anteprima allenamento'));if(preview.length>1)preview[0].remove();if(isRest1210()){let rest=[...hero.querySelectorAll('button')].find(b=>/giorno di riposo/i.test(b.textContent));if(rest)rest.classList.add('primary')}}}navDraw12()};
 
 
 const postFields135=[['post0','Fine allenamento (bpm)'],['post1','Dopo 1 minuto (bpm)'],['post2','Dopo 2 minuti (bpm)']];
@@ -621,7 +621,7 @@ function cleanHome150(){let z=date,now=today147(),isToday=z===now,past=z<now,d=d
 let activity=a.length?cleanFold150('activity',icon131('Progressi'),'Allenamenti svolti',a.length+' sessioni registrate',dailyActivity137(z)+`<button onclick="go12('Piano','Workout')">Programma previsto / altra sessione</button>`):'';
 let blocks={routine:cleanFold150('routine','<span aria-hidden="true">✚</span>','Farmaci e integratori',routineStatus150(),routineHTML139()),running:cleanFold150('running',icon131('Running'),'Running Coach',s.run?'Corsa registrata':'Sessione aggiuntiva facoltativa',`<button class="primary wide12" onclick="go12('Piano','Running')">Apri programma corsa →</button><button onclick="openRunWatch144()">Registra Apple Watch</button>`),evening:cleanFold150('evening','<span aria-hidden="true">☾</span>','Evening Flow',s.evening?'Routine registrata':'20 min · Gambe leggere',z>now?'<p>Routine disponibile nella giornata selezionata.</p>':recoveryCard140()),recovery:cleanFold150('recovery','<span aria-hidden="true">♡</span>','Check-in benessere',s.checked?'Check-in registrato':'Sonno, energia e recupero',wellnessPanel147()+`<button onclick="go12('Registra','Check')">Altre opzioni di recupero →</button>`)};
 let order=isToday&&h>=18?['evening','routine','recovery','running']:isToday&&h>=12?['routine','running','recovery','evening']:['routine','recovery','running','evening'];let completed={routine:isToday&&s.routineN>0&&s.routineDone===s.routineN,running:s.run>0,evening:s.evening,recovery:s.checked};if(isToday)order.sort((x,y)=>Number(!!completed[x])-Number(!!completed[y]));
-return `<div id="clean150" data-date="${esc(z)}"><div class="cleanGreeting150"><h2>${label}</h2><small>${esc(new Date(z+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}</small></div>${date12()}${!isToday?'<button class="link12 cleanBack150" onclick="date=today147();render()">↶ Torna a oggi</button>':''}<div class="week131">${weekDates().map((v,i)=>{let done=activities137(v).length||db.days[v]?.done;return `<button class="${v===z?'sel12':''}" aria-label="${v}${done?' · registrato':''}" onclick="date='${v}';render()"><span>${['Lun','Mar','Mer','Gio','Ven','Sab','Dom'][i]}</span><b>${+v.slice(8)}</b><small>${done?'✓':esc(dayPlan166(v).short)}</small></button>`}).join('')}</div>${hero}${lwHomeCard184(z)}${activity}<div class="cleanTiles150"><section class="cleanTile150"><span class="cleanIcon150">${icon131('Dieta')}</span><strong>Alimentazione</strong><b>${hasMeals?Math.round(t[0])+' kcal':'—'}</b><small>${hasMeals?(s.partial?'Totale parziale · ':'')+'rif. '+target[1]+' kcal':'Nessun pasto registrato'}</small>${n.freeDay162?.active?'<small class="eventBadge162">Giornata libera</small>':`${bar(pct(hasMeals?t[0]:0,target[1]))}${hasMeals&&t[0]>=target[1]?'<small class="reachedBadge162">Riferimento raggiunto</small>':''}`}<small>${s.meals}/3 pasti principali</small><button onclick="go12('Registra','Pasto')">Diario pasti →</button></section><section class="cleanTile150"><span class="cleanIcon150 cleanBlue150">◈</span><strong>Idratazione</strong><b>${w==null?'—':waterFmt147(w)}</b><small>Rif. ${waterFmt147(g)}</small>${bar(pct(w??0,g),'blue150')}${z<=now?'<button onclick="waterAdd147(250)">+ 250 ml</button>':''}<button class="link12" onclick="go12('Registra','Acqua')">Dettagli / correggi</button></section></div><h3 class="cleanHeading150">La tua giornata</h3>${['recovery',...order.filter(x=>x!=='recovery'&&x!=='running'&&!(x==='evening'&&lwActive184(z)))].map(x=>blocks[x]).join('')}</div>`}
+return `<div id="clean150" data-date="${esc(z)}"><div class="cleanGreeting150"><h2>${label}</h2><small>${esc(new Date(z+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}</small></div>${date12()}${!isToday?'<button class="link12 cleanBack150" onclick="date=today147();render()">↶ Torna a oggi</button>':''}<div class="week131">${weekDates().map((v,i)=>{let done=activities137(v).length||db.days[v]?.done;return `<button class="${v===z?'sel12':''}" aria-label="${v}${done?' · registrato':''}" onclick="date='${v}';render()"><span>${['Lun','Mar','Mer','Gio','Ven','Sab','Dom'][i]}</span><b>${+v.slice(8)}</b><small>${done?'✓':esc(dayPlan166(v).short)}</small></button>`}).join('')}</div>${hero}${lwHomeCard184(z)}${activity}<div class="cleanTiles150"><section class="cleanTile150"><span class="cleanIcon150">${icon131('Dieta')}</span><strong>Alimentazione</strong><b>${hasMeals?Math.round(t[0])+' kcal':'—'}</b><small>${hasMeals?(s.partial?'Totale parziale · ':'')+'rif. '+target[1]+' kcal':'Nessun pasto registrato'}</small>${n.freeDay162?.active?'<small class="eventBadge162">Giornata libera</small>':`${bar(pct(hasMeals?t[0]:0,target[1]))}${hasMeals&&t[0]>=target[1]?'<small class="reachedBadge162">Riferimento raggiunto</small>':''}`}<small>${s.meals}/3 pasti principali</small><button onclick="go12('Registra','Pasto')">Diario pasti →</button></section><section class="cleanTile150"><span class="cleanIcon150 cleanBlue150">◈</span><strong>Idratazione</strong><b>${w==null?'—':waterFmt147(w)}</b><small>Rif. ${waterFmt147(g)}</small>${bar(pct(w??0,g),'blue150')}${z<=now?'<button onclick="waterAdd147(250)">+ 250 ml</button>':''}<button class="link12" onclick="go12('Registra','Acqua')">Dettagli / correggi</button></section></div><h3 class="cleanHeading150">La tua giornata</h3>${['recovery',...order.filter(x=>x!=='recovery'&&x!=='running'&&!(x==='evening'&&(lwActive184(z)||(isToday&&lwSafety184(z)))))].map(x=>blocks[x]).join('')}</div>`}
 const cleanRefreshBase150=refreshRoutine139;
 refreshRoutine139=function(){cleanRefreshBase150();let el=document.getElementById('cleanStatus-routine');if(el)el.textContent=routineStatus150()};
 const cleanRenderBase150=render;
@@ -1685,4 +1685,176 @@ const lwCoverBase184=coverForId170;coverForId170=function(id){return id==='lwStr
 const lwStartHomeBase184=startHome140;startHome140=function(k,independent=false,resume=false){if(lwIds184.includes(k)){if(date!==today147()||lwSafety184(date))return alert('Routine non disponibile per questa data o check-in.');if(k==='lwStrength184'&&(locked172(date)||lwMain184(date).id!==k))return alert('Scegli prima questa scheda come allenamento principale e non duplicare le attività.');if(k!=='lwStrength184'&&(lwRecord184(date)||lwStore184().skips?.[date]))return alert('Routine già registrata o pausa selezionata.');independent=true}return lwStartHomeBase184(k,independent,resume)};
 const lwGRefreshBase184=gRefresh182;gRefresh182=function(){lwGRefreshBase184();const el=document.getElementById('lwToday184');if(el)el.outerHTML=lwHomeCard184(date)};
  // Preserve the cloud-backed diary key and unchanged authentication flow.
+/* 18.5: Smart Daily Coach. Recommendations are advisory, date-specific and local/cloud diary backed. */
+const scFeel185={well:'Bene',tired:'Stanca',unwell:'Malessere',pain:'Dolore'};
+function scFeelAt185(z){let f=db.days[z]?.coach185?.feel;return Object.hasOwn(scFeel185,f)?f:''}
+const scSafetyBase185=lwSafety184;
+lwSafety184=function(z){
+ if(z>today147())return '';
+ const f=scFeelAt185(z);
+ if(f==='unwell')return 'Hai segnalato malessere: evita gli allenamenti e le routine. Riprendi gradualmente quando stai meglio.';
+ if(f==='pain')return 'Hai segnalato dolore: evita gli esercizi che lo provocano. Se persiste, chiedi una valutazione.';
+ if(f==='tired')return 'Hai segnalato stanchezza: dai priorità al riposo, senza obbligo di completare una routine.';
+ return scSafetyBase185(z);
+};
+function scState185(z){
+ const main=lwMain184(z),feel=scFeelAt185(z),safe=lwSafety184(z),done=locked172(z),today=z===today147();
+ return {main,feel,safe,done,today,mode:!today?'date':safe?'rest':done?'done':main.kind==='rest'?'planned-rest':main.kind==='recovery'?'recovery':'planned'};
+}
+function scRefresh185(){if(neutral178()){journeyPage178='home';journeyRender178()}else render()}
+let scEditing185=false;
+function scChoose185(f){
+ if(date!==today147()||!Object.hasOwn(scFeel185,f))return;
+ if(runCommit144(()=>{let d=db.days[date]??={};d.coach185={feel:f,at:new Date().toISOString()}})){scEditing185=false;scRefresh185()}
+}
+function scEdit185(){scEditing185=true;scRefresh185()}
+function scCheck185(st){
+ if(!st.today)return '';
+ if(st.feel&&!scEditing185)return `<div class="scCheck185 scCompact185"><span>Come ti senti? <b>${esc(scFeel185[st.feel])}</b></span><button class="link12" onclick="scEdit185()">Modifica</button></div>`;
+ return `<div class="scCheck185"><div class="scCheckTitle185"><b>Come ti senti oggi?</b><small>Check-in rapido</small></div><div class="scChoices185">${Object.entries(scFeel185).map(([v,n])=>`<button class="${st.feel===v?'scSelected185':''}" onclick="scChoose185('${v}')" aria-pressed="${st.feel===v}">${esc(n)}</button>`).join('')}</div></div>`;
+}
+function scMessage185(st){
+ if(st.safe)return `<div class="scAdvice185 scPause185"><b>${st.done?'Ora, priorità al recupero':'Oggi, priorità al riposo'}</b><p>${esc(st.safe)}${st.done?' Le attività già svolte restano nel diario.':''}</p></div>`;
+ if(st.done)return '<div class="scAdvice185"><b>Attività registrata</b><p>Non serve aggiungere altre sedute per completare il piano.</p></div>';
+ if(st.mode==='planned-rest')return '<div class="scAdvice185"><b>Giorno di riposo</b><p>Non c’è un allenamento da recuperare.</p></div>';
+ if(st.mode==='recovery')return '<div class="scAdvice185"><b>Recupero in programma</b><p>Segui il tuo ritmo, senza aggiungere altra forza.</p></div>';
+ return '';
+}
+function scMovable185(z){
+ const st=scState185(z),id=st.main.id;
+ return st.today&&!st.done&&st.main.kind==='sport'&&!!id&&!['P','padel','class','H','optional'].includes(id)&&!store163().tournaments?.[z]&&(/^[a-zA-Z0-9_-]+$/.test(id));
+}
+function scDates185(z){
+ return Array.from({length:7},(_,i)=>dateShift163(z,i+1)).filter(v=>!locked172(v)&&lwMain184(v).kind==='rest'&&!store163().tournaments?.[v]);
+}
+function scPlanEditor185(z){
+ if(!scMovable185(z))return '';
+ let choices=scDates185(z);
+ return `<details class="scReplan185"><summary>Adatta il programma</summary><p>La seduta non viene spostata da sola. Puoi scegliere un giorno libero, oppure lasciare oggi a riposo.</p>${choices.length?`<label>Nuova data<select id="scMove185">${choices.map(v=>`<option value="${v}">${esc(lwDateLabel184(v))}</option>`).join('')}</select></label><button class="wide12" onclick="scReplan185('move')">Sposta la seduta</button>`:'<small>Nessun giorno di riposo libero nei prossimi 7 giorni.</small>'}<button class="link12" onclick="scReplan185('rest')">Imposta riposo oggi</button></details>`;
+}
+function scReplan185(action){
+ const z=date;
+ if(!['move','rest'].includes(action)||!scMovable185(z))return alert('Non puoi modificare questa seduta con il coach.');
+ const id=lwMain184(z).id, dest=action==='move'?document.getElementById('scMove185')?.value:null;
+ if(action==='move'&&!scDates185(z).includes(dest))return alert('Scegli una data di riposo disponibile.');
+ if(!confirm(action==='move'?'Spostare la seduta a '+lwDateLabel184(dest)+' e impostare riposo oggi? Verifica il carico dei giorni vicini.':'Impostare riposo oggi, senza recuperare automaticamente la seduta?'))return;
+ // Calendar only: no workout logs, no false completions; preserve notes and recorded metrics.
+ if(neutral178()){
+  if(!runCommit144(()=>{let p=db.journeyPlan178??={};p[z]='rest';if(dest)p[dest]=id}))return;
+ }else if(!write163(a=>{setCalendar172(a,z,'rest');if(dest)setCalendar172(a,dest,id)}))return;
+ scRefresh185();
+}
+function scPlanAction185(z){
+ if(neutral178())return '<button class="link12" onclick="jGo178(\'library\')">Scegli un’altra scheda</button>';
+ return '<button class="link12" onclick="openRoad163(\'calendar\')">Modifica programma</button>';
+}
+const scHeroBase185=homeHero166;
+homeHero166=function(z,s){
+ if(z!==today147())return scHeroBase185(z,s);
+ let st=scState185(z);
+ if(st.safe&&!st.done){
+  return `<section class="dailyHero166 scHero185">${scCheck185(st)}${scMessage185(st)}<div class="scPlanned185"><small>In calendario</small><h2>${esc(st.main.title)}</h2></div>${scPlanEditor185(z)}${scPlanAction185(z)}</section>`;
+ }
+ // Preserve workout preview, cover artwork, padel logging and tournament functions.
+ let h=scHeroBase185(z,s);
+ const advice=scCheck185(st)+(st.safe?scMessage185(st):'');
+ return h.replace(/(<section\b[^>]*>)/,'$1'+advice);
+};
+// Keep the existing detailed wellness check, but make its role distinct from the daily quick check.
+const scCleanBase185=cleanHome150;
+cleanHome150=function(){
+ let h=scCleanBase185();
+ if(date===today147()){
+  h=h.replace('<strong>Check-in benessere</strong>','<strong>Dettagli benessere</strong>');
+  h=h.replace('Sonno, energia e recupero','Sonno, energia e sensazioni');
+ }
+ return h;
+};
+// Personal journeys: same daily check-in, one main action, food and water without duplicated sections.
+jHome178=function(){
+ let p=profile178()||{},z=date,st=scState185(z),a=activities137(z),n=nutritionDay(z),hasMeals=Object.values(n.meals||{}).some(m=>m.length),w=water147(z),future=z>today147(),checked=!!db.days[z]?.coach185?.feel,mins=a.reduce((n,x)=>n+(Number(x.min)||0),0),title=a.length?a.map(x=>String(x.type||'')).filter(Boolean).join(' · '):st.main.title;
+ let mainAction=st.safe&&st.today&&!st.done?'':a.length?'<button class="wide12" onclick="jGo178(\'history\')">Vedi storico</button>':st.main.kind==='rest'?'':`<button class="primary wide12" onclick="bwOpen178('${st.main.id}')">Apri allenamento →</button>`;
+ let mainLabel=st.safe&&st.today&&!st.done?'In calendario':a.length?'Attività registrate':future?'Programma previsto':'Allenamento del giorno';
+ return `<div class="scPersonal185"><div class="cleanGreeting150"><h2>${z===today147()?(p.name?'Ciao, '+esc(p.name)+'!':'La tua giornata'):future?'Programma futuro':'Riepilogo giornata'}</h2><small>${esc(new Date(z+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}</small></div>${jDate178()}${z!==today147()?'<button class="link12" onclick="date=today147();journeyRender178()">Torna a oggi</button>':''}${jWeek178()}<section class="j178 scHero185">${scCheck185(st)}${st.today?scMessage185(st):''}<div class="scPlanned185"><small>${mainLabel}</small><h2>${esc(title)}</h2>${a.length?`<small>${a.length} ${a.length===1?'sessione':'sessioni'} · ${duration137(mins)}</small>`:''}</div>${mainAction}${st.safe&&st.today&&!st.done?scPlanEditor185(z):''}${!a.length?scPlanAction185(z):''}${!future?'<button class="wide12" onclick="jGo178(\'manual\')">＋ Registra attività svolta</button>':''}${p.mode!=='personal'?'<button class="link12" onclick="jBack178()">Torna alla home originale</button>':''}</section>${lwHomeCard184(z)}${a.length?`<details class="cleanFold150"><summary><span class="cleanText150"><strong>Allenamenti svolti</strong><small>${a.length} registrati</small></span><span class="cleanChevron150">⌄</span></summary><div class="cleanContent150">${jHistory178(z)}</div></details>`:''}<div class="cleanTiles150 scTiles185"><section class="cleanTile150"><span class="cleanIcon150">${icon131('Dieta')}</span><strong>Alimentazione</strong><b>${hasMeals?Math.round(daily9(z)[0])+' kcal':'—'}</b><small>${hasMeals?'Totale registrato':'Nessun pasto registrato'}</small><button onclick="jGo178('nutrition')">Diario pasti →</button></section><section class="cleanTile150"><span class="cleanIcon150 cleanBlue150">◈</span><strong>Idratazione</strong><b>${w==null?'—':waterFmt147(w)}</b>${future?'':'<button onclick="jWater178(250)">+ 250 ml</button>'}<button class="link12" onclick="jGo178('recovery')">Dettagli →</button></section></div><h3 class="cleanHeading150">La tua giornata</h3><section class="j178 scDetails185"><div><b>Dettagli benessere</b><small>Sonno, energia e recupero</small></div><button class="link12" onclick="jGo178('recovery')">Apri →</button></section></div>`;
+};
+// Keep the existing Garmin widget and its sync/diagnostics intact; place it below daily essentials.
+const scGarminPlace185=gDecorate182;
+gDecorate182=function(){
+ scGarminPlace185();
+ let m=document.getElementById('main'),g=m?.querySelector('#gPanel182'),tile=m?.querySelector('.cleanTiles150');
+ if(g&&tile&&typeof tile.insertAdjacentElement==='function')tile.insertAdjacentElement('afterend',g);
+};
+
+
+/* Food database: selected public-domain USDA FoodData Central facts (Foundation Foods and SR Legacy). Italian names; per 100 g edible portion. Source record for each row, no database writes. */
+const foodRows185=[["Rucola baby","Verdure e funghi",25.9,1.65,5.37,0.325,2710822],["Asparagi verdi","Verdure e funghi",23.5,1.44,5.1,0.216,2710823],["Fagioli cannellini secchi","Legumi e soia",337,21.6,59.8,2.2,2644281],["Fagiolini crudi","Verdure e funghi",33.6,1.97,7.41,0.275,2346400],["Macinato di manzo 10% grassi crudo","Carne e uova",190,18.2,0,12.8,2514743],["Filetto di manzo crudo","Carne e uova",149,21.1,0.18,6.46,2727573],["Barbabietole crude","Verdure e funghi",41,1.69,8.79,0.302,2685576],["Fagioli dall'occhio secchi","Legumi e soia",346,21.2,61.8,2.42,2644284],["Mirtilli freschi","Frutta",57.4,0.703,14.6,0.306,2346411],["Cavoletti di Bruxelles crudi","Verdure e funghi",48.8,3.98,9.62,0.565,2685575],["Grano saraceno secco","Pasta, riso e cereali",332,11.1,71.1,3.04,2512378],["Latticello magro","Latte e formaggi",42.9,3.46,4.81,1.08,2259792],["Pak choi crudo","Verdure e funghi",17,1.02,3.51,0.234,2685572],["Cavolo rosso crudo","Verdure e funghi",29.9,1.24,6.79,0.214,2346408],["Cavolfiore crudo","Verdure e funghi",22.9,1.64,4.72,0.238,2685573],["Sedano crudo","Verdure e funghi",14.8,0.492,3.32,0.162,2346405],["Cheddar","Latte e formaggi",408,23.3,2.44,34,328637],["Fiocchi di latte 2%","Latte e formaggi",84,11,4.31,2.3,328841],["Feta","Latte e formaggi",273,19.7,5.58,19.1,2259796],["Parmigiano grattugiato","Latte e formaggi",405,30.1,4.33,29.5,2259795],["Provolone","Latte e formaggi",357,23.5,2.45,28.1,2647440],["Ricotta di latte intero","Latte e formaggi",157,7.81,6.86,11,746766],["Ciliegie fresche","Frutta",63.3,1.04,16.2,0.192,2346399],["Sovracoscia di pollo senza pelle cruda","Carne e uova",149,18.6,0,7.92,2646171],["Ceci secchi","Legumi e soia",372,21.3,60.4,6.27,2644282],["Mais dolce fresco crudo","Verdure e funghi",72.9,2.79,14.7,1.63,2710826],["Formaggio cremoso intero","Latte e formaggi",337,5.79,4.56,33.5,2346385],["Gamberi crudi","Pesce e mare",75.7,15.6,0.485,0.801,2684443],["Farro monococco secco","Pasta, riso e cereali",346,15.1,68.7,3.81,2710827],["Farro perlato secco","Pasta, riso e cereali",344,12.6,72.1,3.1,2710828],["Finocchi crudi","Verdure e funghi",26.9,0.922,5.49,0.14,2747655],["Merluzzo atlantico crudo","Pesce e mare",70.5,16.1,0,0.668,2684444],["Salmone rosso selvatico crudo","Pesce e mare",136,22.3,0,4.94,2684440],["Semi di lino macinati","Frutta secca e semi",514,18,34.4,37.3,2262075],["Farina 00","Pasta, riso e cereali",366,11.4,74.4,1.52,2003586],["Farina di mandorle","Frutta secca e semi",578,26.2,16.2,50.2,2261420],["Farina di grano saraceno","Pasta, riso e cereali",334,8.88,75,2.48,2512374],["Farina di castagne","Frutta secca e semi",385,5.29,80.5,4.64,2515377],["Farina di avena integrale","Pasta, riso e cereali",386,13.2,69.9,6.31,2261421],["Semola di grano duro","Pasta, riso e cereali",365,11.7,73.8,1.6,2003588],["Farina integrale di frumento","Pasta, riso e cereali",370,15.1,71.2,2.73,790085],["Aglio crudo","Verdure e funghi",143,6.62,28.2,0.38,1104647],["Uva bianca senza semi","Frutta",71.9,0.899,18.6,0.232,2346413],["Uva rossa senza semi","Frutta",77.2,0.914,20.2,0.164,2346412],["Cavolo riccio crudo","Verdure e funghi",35,2.92,4.42,1.49,323505],["Kiwi verde","Frutta",58.5,1.01,13.8,0.64,2710831],["Lenticchie secche","Legumi e soia",351,23.6,62.2,1.92,2644283],["Lattuga iceberg cruda","Verdure e funghi",14.5,0.742,3.37,0.074,2346388],["Lattuga romana cruda","Verdure e funghi",17.5,0.977,4.06,0.071,2346389],["Coda di aragosta congelata","Pesce e mare",58.8,13,0.886,0.367,2747657],["Mango Ataulfo","Frutta",70.6,0.688,17.4,0.681,2710834],["Melone cantalupo","Frutta",34,0.82,8.16,0.18,746770],["Latte scremato","Latte e formaggi",34,3.43,4.92,0.08,746776],["Latte intero 3,25%","Latte e formaggi",60,3.27,4.63,3.2,746782],["Miglio integrale secco","Pasta, riso e cereali",381,10,74.4,4.19,2512379],["Funghi pleurotus","Verdure e funghi",33.3,2.9,6.94,0.188,1999627],["Funghi shiitake","Verdure e funghi",36.4,2.41,8.17,0.195,1999628],["Funghi champignon","Verdure e funghi",24.9,2.89,4.08,0.371,1999629],["Noci del Brasile","Frutta secca e semi",621,15,21.6,57.4,2515373],["Anacardi crudi","Frutta secca e semi",533,17.4,36.3,38.9,2515374],["Nocciole crude","Frutta secca e semi",602,13.5,26.5,53.5,2515375],["Noci macadamia","Frutta secca e semi",669,7.79,24.1,64.9,2515378],["Noci pecan","Frutta secca e semi",700,9.96,12.7,73.3,2346395],["Pinoli crudi","Frutta secca e semi",643,15.7,18.6,61.3,2346392],["Pistacchi crudi","Frutta secca e semi",561,20.5,27.7,45,2515379],["Noci comuni crude","Frutta secca e semi",679,14.6,10.9,69.7,2346394],["Cipolla rossa cruda","Verdure e funghi",44,0.94,9.93,0.1,790577],["Arancia navel","Frutta",47,0.91,11.8,0.15,746771],["Spaghetti secchi","Pasta, riso e cereali",371,15.1,73.5,1.85,2758998],["Spaghetti integrali secchi","Pasta, riso e cereali",376,15.4,72.6,2.66,2759000],["Burro di arachidi cremoso","Legumi e soia",639,25.6,19.6,50.8,2758989],["Pera Williams","Frutta",57,0.38,15.1,0.16,746773],["Peperoni verdi crudi","Verdure e funghi",19.7,0.715,4.78,0.106,2258588],["Peperoni rossi crudi","Verdure e funghi",27,0.896,6.65,0.126,2258590],["Peperoni gialli crudi","Verdure e funghi",26.6,0.819,6.6,0.121,2258589],["Ananas fresco","Frutta",54,0.461,14.1,0.211,2346398],["Prugna nera fresca","Frutta",52.7,0.578,13.5,0.282,2710837],["Filetto di maiale crudo","Carne e uova",125,21.6,0,3.9,2646169],["Patate gialle crude sbucciate","Verdure e funghi",71.6,1.81,16,0.264,2346403],["Radicchio crudo","Verdure e funghi",26.4,1.31,4.96,0.143,2747664],["Ravanelli crudi","Verdure e funghi",19.6,0.656,4.06,0.083,2747665],["Lamponi freschi","Frutta",51.4,1.01,12.9,0.188,2346410],["Riso nero secco","Pasta, riso e cereali",361,7.57,77.2,3.44,2710825],["Riso rosso secco","Pasta, riso e cereali",360,8.56,76.2,3.44,2710838],["Capesante congelate","Pesce e mare",66.4,13.5,1.97,0.493,2747667],["Semi di zucca","Frutta secca e semi",515,29.9,18.7,40,2515380],["Semi di girasole","Frutta secca e semi",571,18.9,24.5,48.4,2515381],["Tahina","Frutta secca e semi",648,19.7,14.2,62.4,2262073],["Spinacino crudo","Verdure e funghi",20.7,2.85,2.41,0.619,1999632],["Zucca cruda sbucciata","Verdure e funghi",30.2,0.854,7.39,0.21,2727578],["Zucchine crude","Verdure e funghi",16,0.984,3.27,0.205,2685568],["Zucca butternut cruda","Verdure e funghi",41.7,1.15,10.5,0.168,2685570],["Calamari congelati","Pesce e mare",43.9,8.81,0.932,0.551,2747671],["Fragole fresche","Frutta",32.7,0.641,7.96,0.22,2346409],["Pesce spada congelato crudo","Pesce e mare",152,19.2,0.45,8.12,2747672],["Macinato di tacchino 7% grassi crudo","Carne e uova",158,17.3,0,9.59,2514747],["Rape crude","Verdure e funghi",34,0.953,7.27,0.119,2747674],["Riso selvatico secco","Pasta, riso e cereali",359,12.8,75.7,1.7,2710821],["Yogurt greco 0% naturale","Latte e formaggi",61,10.3,3.64,0.37,330137],["Petto di pollo crudo senza pelle","Carne e uova",120,22.5,0,2.6,"https://www.fitcalcs.app/charts/macros-by-food"],["Petto di pollo arrosto senza pelle","Carne e uova",165,31.02,0,3.57,171477],["Petto di tacchino crudo","Carne e uova",114,23.7,0.1,1.5,"https://www.fitcalcs.app/charts/macros-by-food"],["Riso bianco lungo cotto","Pasta, riso e cereali",130,2.69,28.17,0.28,168878],["Pasta classica cotta senza condimento","Pasta, riso e cereali",158,5.8,30.9,0.9,169737],["Lenticchie cotte lessate","Legumi e soia",116,9.02,20.14,0.38,"https://www.cooks.com/rec/nutrition?nwal=16070"],["Ceci cotti lessati","Legumi e soia",164,8.9,27.4,2.6,"https://eatsdata.com/chickpeas-nutrition-facts/"],["Quinoa cotta","Pasta, riso e cereali",120,4.4,21.3,1.92,168917],["Tofu compatto","Legumi e soia",78,9,2.9,4.2,"https://www.fitcalcs.app/charts/macros-by-food"],["Edamame surgelati non preparati","Legumi e soia",109,11.2,7.6,4.7,"https://www.fitcalcs.app/charts/macros-by-food"],["Tonno al naturale sgocciolato","Pesce e mare",116,25.5,0,0.8,"https://www.fitcalcs.app/charts/macros-by-food"],["Fagioli neri secchi","Legumi e soia",341,21.6,62.4,1.4,"https://www.fitcalcs.app/charts/macros-by-food"],["Riso integrale lungo secco","Pasta, riso e cereali",367,7.5,76.3,3.2,"https://www.fitcalcs.app/charts/macros-by-food"],["Riso bianco lungo secco","Pasta, riso e cereali",365,7.1,80,0.7,"https://www.fitcalcs.app/charts/macros-by-food"],["Quinoa secca","Pasta, riso e cereali",368,14.1,64.2,6.1,"https://www.fitcalcs.app/charts/macros-by-food"]];
+
+const foodMeta185=Object.create(null);
+for(const [name,category,kcal,protein,carbs,fat,source] of foodRows185){
+ if(Object.hasOwn(foods,name)||Object.hasOwn(db.customFoods||{},name))continue;
+ if(![kcal,protein,carbs,fat].every(v=>Number.isFinite(v)&&v>=0))continue;
+ foods[name]=[100,'g',kcal,protein,carbs,fat];
+ foodMeta185[name]={category,source};
+}
+const foodOriginal185=food9;
+food9=function(n,q){
+ const m=foodMeta185[n],custom=db.customFoods?.[n];
+ if(m&&custom)return {name:n,qty:q,unit:custom[1],values:custom.slice(2,6),state:'Valori personalizzati'};
+ let x=foodOriginal185(n,q);
+ if(m){x.state='Stima USDA · per 100 g; carboidrati totali incl. fibre';x.source185=typeof m.source==='number'?'https://fdc.nal.usda.gov/food-details/'+m.source+'/nutrients':m.source;}
+ return x;
+};
+function foodGroup185(n){
+ if(Object.hasOwn(db.customFoods||{},n))return 'Personalizzati';
+ if(foodMeta185[n])return foodMeta185[n].category;
+ if(catalogKeys183.has(n))return 'Catalogo BIB';
+ if(/pollo|tacchino|bresaola|prosciutto|manzo|tartare|uova|albumi|carne|maiale/i.test(n))return 'Carne e uova';
+ if(/pesce|salmone|gamber|branzino|merluzzo|platessa|tonno|orata/i.test(n))return 'Pesce e mare';
+ if(/ceci|lenticch|fagiol|tofu|hummus|edamame/i.test(n))return 'Legumi e soia';
+ if(/verdure|zucchin|broccol|carciof|carot|pomodor|insalata|spinac|melanzan|peperon|finocc|cavol|zucca|fung/i.test(n))return 'Verdure e funghi';
+ if(/mandarin|mela|pera|banana|fragol|kiwi|aranci|mirtill|frutta|mango|ananas|lampon/i.test(n))return 'Frutta';
+ if(/riso|pasta|farro|avena|quinoa|pane|couscous|bulgur|farina|cereali|patat|piadin|pancake/i.test(n))return 'Pasta, riso e cereali';
+ if(/yogurt|latte|grana|ricotta|mozzarella|osella|formaggio|alpro|skyr/i.test(n))return 'Latte e formaggi';
+ if(/mandorl|noci|chia|semi|arachid|nocciol|pistacch/i.test(n))return 'Frutta secca e semi';
+ return 'Altri alimenti';
+}
+let foodFilter185='', foodShow185=20;
+function foodSelect185(id,selected=''){let categories=[...new Set(Object.keys({...foods,...db.customFoods}).map(foodGroup185))].sort((a,b)=>a.localeCompare(b,'it'));return `<label class="foodCat185">Categoria<select id="${id}" onchange="${id==='foodCategory185'?'foodFilter185=this.value;foodShow185=20;searchResults159()':'jFoodSearch178(document.getElementById(\'jFoodQuery178\').value)'}"><option value="">Tutti gli alimenti</option>${categories.map(c=>`<option value="${esc(c)}" ${selected===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`}
+function foodMatches185(q,cat){
+ const all={...foods,...db.customFoods},parts=norm146(q).split(/\s+/).filter(Boolean);
+ return Object.keys(all).filter(n=>(!cat||foodGroup185(n)===cat)&&parts.every(w=>norm146(n).includes(w))).sort((a,b)=>a.localeCompare(b,'it'));
+}
+function foodSourceNote185(){return '<small class="foodSource185">Voci USDA: valori medi per 100 g di parte edibile, carboidrati totali (fibre incluse). Scegli crudo o cotto come lo hai pesato. Per i prodotti di marca verifica l’etichetta.</small>'}
+searchResults159=function(){
+ let el=document.getElementById('searchResults159');if(!el)return;
+ let all={...foods,...db.customFoods},q=norm146(search159),names=foodMatches185(q,foodFilter185);
+ if(!q&&!foodFilter185){let recent=Object.keys(db.days).sort().reverse().flatMap(z=>Object.values(nutritionDay(z).meals||{}).flat()).map(x=>x.name).filter(n=>Object.hasOwn(all,n));names=[...new Set([...recent,'Mandarino','Yogurt','Platessa','Pesce spada','Uova','Olio EVO',...names])].filter(n=>Object.hasOwn(all,n));}
+ el.innerHTML=`<small class="foodCount185">${names.length} alimenti trovati</small>`+names.slice(0,foodShow185).map(n=>`<button class="mealLine159" data-food="${esc(n)}" onclick="add159(this.dataset.food)"><span><b>${esc(n)}</b><small>${Math.round(all[n][2])} kcal / 100 ${esc(all[n][1])}${foodMeta185[n]&&!Object.hasOwn(db.customFoods||{},n)?' · USDA':''}</small></span><span>＋</span></button>`).join('')+(names.length>foodShow185?'<button class="wide12" onclick="foodShow185+=30;searchResults159()">Mostra altri</button>':'')+(!names.length?'<small>Nessun risultato. Usa Scrivi o Etichetta.</small>':'')+foodSourceNote185();
+};
+const foodDrawBase185=drawMeal9;drawMeal9=function(){
+ foodDrawBase185();
+ let input=document.getElementById('search159');
+ if(input&&editorMode159==='search'&&typeof input.insertAdjacentHTML==='function'){
+  input.insertAdjacentHTML('beforebegin',foodSelect185('foodCategory185',foodFilter185));
+  input.oninput=()=>{search159=input.value;foodShow185=20;searchResults159()};
+ }
+};
+const foodEditBase185=editMeal9;editMeal9=function(i){foodFilter185='';foodShow185=20;return foodEditBase185(i)};
+const foodAddBase185=add159;add159=function(n){foodFilter185='';foodShow185=20;return foodAddBase185(n)};
+jFoodSearch178=function(q=''){
+ let pick=document.getElementById('jFoodPick178');if(!pick)return;
+ let found=foodMatches185(q,document.getElementById('jFoodCategory185')?.value||'');
+ let old=pick.value;pick.innerHTML=found.map(n=>`<option value="${esc(n)}">${esc(n)}${foodMeta185[n]&&!Object.hasOwn(db.customFoods||{},n)?' · USDA':''}</option>`).join('');
+ if(found.includes(old))pick.value=old;
+ let cnt=document.getElementById('jFoodCount185');if(cnt)cnt.textContent=found.length+' alimenti trovati';
+};
+const foodJourneyBase185=jFoodEdit178;
+jFoodEdit178=function(){
+ let h=foodJourneyBase185();
+ h=h.replace('<label>Cerca alimento',foodSelect185('jFoodCategory185')+'<label>Cerca alimento')
+    .replace(/<select id="jFoodPick178">[\s\S]*?<\/select>/,`<select id="jFoodPick178">${foodMatches185('','').map(n=>`<option value="${esc(n)}">${esc(n)}${foodMeta185[n]&&!Object.hasOwn(db.customFoods||{},n)?' · USDA':''}</option>`).join('')}</select>`)
+    .replace('<label>Quantità<input id="jFoodAmount178"',`<small id="jFoodCount185">${foodMatches185('','').length} alimenti trovati</small>`+foodSourceNote185()+'<label>Quantità (g / ml)<input id="jFoodAmount178"');
+ return h;
+};
+
 try{render()}catch(e){document.getElementById("main").textContent="Errore di avvio: "+e.message;}
