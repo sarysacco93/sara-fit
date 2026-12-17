@@ -67,7 +67,7 @@ await lease();cloud=true;put('cloudConsent','yes');if(isProbe(r)&&!localData()){
 }catch(e){cloud=false;if(lockRelease){lockRelease();lockRelease=null;}throw e;}
 started=true;hidden('bibGate18');hidden('bibApp18',false);$('bibIdentity18').textContent=user.email+' · '+member.role;hidden('bibAdmin18',member.role!=='admin');$('bibExportCloud18').disabled=!cloud; $('bibSyncNow18').disabled=!cloud;
 $('bibCatalog18').hidden=member.role!=='admin';try{await catalogLoad183()}catch{}
-const script=document.createElement('script');script.src='./app18.js?v=18.6';script.onerror=()=>{msg('App non caricata. Riapri con internet.');};document.body.appendChild(script);
+const script=document.createElement('script');script.src='./app18.js?v=18.6.3';script.onerror=()=>{msg('App non caricata. Riapri con internet.');};document.body.appendChild(script);
 }
 // Special case: a test probe may be replaced only after explicit user confirmation.
 // Personal Garmin bridge; no Garmin secrets or bearer tokens exposed to the UI.
@@ -76,21 +76,48 @@ const garminReady=()=>!!(garminOwner()&&started&&cloud&&!accessDenied&&!changedE
 async function garminValidate(){if(!garminReady()||!approved(await refreshMember()))throw Error('Accesso Garmin non disponibile');await requireConsent();if(!garminReady())throw Error('Sincronizzazione cloud non disponibile');}
 // 18.4.2: retain only safe HTTP codes and a known error classification.
 function garminHttp1842(value){return Number.isInteger(value)&&value>=100&&value<=599?value:null;}
+// Select a documented Supabase EU execution region; no new service receives the personal API key.
+const garminRegions1861=['eu-central-1','eu-west-3'];
 function garminError1842(http,body,kind){
  const e=new Error('Garmin non disponibile');
  e.bibGarminDiag={http:garminHttp1842(http),garmin:garminHttp1842(body?.garmin_status),kind:kind||({'Garmin key missing':'key_missing','Garmin token missing':'token_missing','Connection failed':'upstream_connection'})[body?.error]||'response'};
  return e;
 }
-window.BIBGarmin182={owner:garminOwner,ready:garminReady,validate:garminValidate,async call(name){
- if(!['garmin-health','garmin-sync'].includes(name))throw Error('Funzione non consentita');
- await garminValidate();const session=check(await client.auth.getSession()).session;if(!session?.access_token)throw Error('Accedi di nuovo');
- let res;try{res=await fetch(PROJECT+'/functions/v1/'+name,{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(60000)});}
- catch(e){throw garminError1842(null,null,e?.name==='TimeoutError'||e?.name==='AbortError'?'timeout':'network');}
- let result;try{result=await res.json();}catch{throw garminError1842(res.status,null,'invalid_response');}
+function garminPreferred1861(name){try{let v=get('garminRegion1861:'+name);return garminRegions1861.includes(v)?v:garminRegions1861[0]}catch{return garminRegions1861[0]}}
+function garminRemember1861(name,region){try{put('garminRegion1861:'+name,region)}catch{}}
+async function garminRequest1861(name,region,session,attempts){
+ const detail={requested:region,actual:null,http:null,garmin:null};attempts.push(detail);
+ // Query parameter is the documented alternative to the x-region header; no CORS changes.
+ const url=PROJECT+'/functions/v1/'+name+'?forceFunctionRegion='+encodeURIComponent(region);
+ let res;
+ try{res=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+session.access_token,apikey:KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(60000)});}
+ catch(e){throw garminError1842(null,null,e?.name==='TimeoutError'||e?.name==='AbortError'?'timeout':'network')}
+ const actual=res.headers?.get?.('x-sb-edge-region');if(typeof actual==='string'&&/^[a-z]{2}-[a-z]+-\d$/.test(actual))detail.actual=actual;
+ detail.http=garminHttp1842(res.status);
+ let result;try{result=await res.json()}catch{throw garminError1842(res.status,null,'invalid_response')}
+ detail.garmin=garminHttp1842(result?.garmin_status);
  if(!res.ok||result?.connected!==true)throw garminError1842(res.status,result);
  if(!garminReady())throw Error('Sincronizzazione non disponibile');
  return result;
+}
+window.BIBGarmin182={owner:garminOwner,ready:garminReady,validate:garminValidate,async call(name){
+ if(!['garmin-health','garmin-sync'].includes(name))throw Error('Funzione non consentita');
+ await garminValidate();const session=check(await client.auth.getSession()).session;if(!session?.access_token)throw Error('Accedi di nuovo');
+ const first=garminPreferred1861(name),regions=[first,...garminRegions1861.filter(r=>r!==first)],attempts=[];
+ for(let i=0;i<regions.length;i++){
+  try{const result=await garminRequest1861(name,regions[i],session,attempts);garminRemember1861(name,regions[i]);return {...result,bibGarminAttempts1861:attempts}}
+  catch(e){
+   if(e?.bibGarminDiag)e.bibGarminDiag.attempts=attempts.map(a=>({...a}));
+   // Exactly one alternate EU region on a confirmed upstream 5xx.
+   // Never retry invalid credentials, permission/consent failures, throttling or ambiguous gateway errors.
+   const d=e?.bibGarminDiag;
+   if(i===regions.length-1||!d||d.http!==502||!(d.garmin>=500&&d.garmin<=599))throw e;
+   await garminValidate();
+  }
+ }
+ throw Error('Garmin non disponibile');
 }};
+
 async function firstProbeSync(){if(!started||!cloud||!get('probeOK')||conflict||syncing||!localData())return false;syncing=true;try{if(!approved(await refreshMember())){deny();return true;}let r=await fetchRow();if(isProbe(r)){await writeDiary(localData(),r);remove('probeOK');msg('Cloud sincronizzato · dato di prova sostituito');return true;}remove('probeOK');return false;}catch(e){msg('Cloud non confermato · '+e.message);return true;}finally{syncing=false;}}
 const standardSync=sync;
 sync=function(){
@@ -228,7 +255,7 @@ $('catForm183').onsubmit=e=>{
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&started){catalogLoad183().catch(()=>{});if(cloud&&syncAgain1831&&navigator.onLine)void sync();}});
 window.addEventListener('online',()=>{if(started)catalogLoad183().catch(()=>{});});
 
-window.BIB18={version:'18.6',confirmProfileSaved:confirmProfileSaved1841,openAccount(){if(!started||accessDenied)return;hidden('bibAccount18',false);task(async()=>{await updatePrivacy();if(member.role==='admin'){await members();$('bibCatalog18').hidden=false;if($('catDetails183').open)await catalogOpen183();}else $('bibCatalog18').hidden=true;});}};
+window.BIB18={version:'18.6.3',confirmProfileSaved:confirmProfileSaved1841,openAccount(){if(!started||accessDenied)return;hidden('bibAccount18',false);task(async()=>{await updatePrivacy();if(member.role==='admin'){await members();$('bibCatalog18').hidden=false;if($('catDetails183').open)await catalogOpen183();}else $('bibCatalog18').hidden=true;});}};
 $('bibLogin18').onclick=()=>task(async()=>{check(await client.auth.signInWithPassword({email:$('bibEmail18').value.trim(),password:$('bibPass18').value}));$('bibPass18').value='';await enter()});
 function passwordOK(p){if(p.length<12||!/[A-Z]/.test(p)||!/[a-z]/.test(p)||!/[0-9]/.test(p)||!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?`~]/.test(p))throw Error('Usa almeno 12 caratteri, con maiuscola, minuscola, numero e simbolo.');}
 $('bibSignup18').onclick=()=>task(async()=>{const p=$('bibPass18').value;passwordOK(p);if(!$('bibAdult18').checked)throw Error('Conferma di essere maggiorenne e di aver letto l’informativa.');check(await client.auth.signUp({email:$('bibEmail18').value.trim(),password:p,options:{emailRedirectTo:URL18}}));$('bibPass18').value='';gateMsg('Se l’iscrizione è disponibile, riceverai una email di conferma. Controlla anche lo spam.')});
