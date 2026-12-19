@@ -67,7 +67,7 @@ await lease();cloud=true;put('cloudConsent','yes');if(isProbe(r)&&!localData()){
 }catch(e){cloud=false;if(lockRelease){lockRelease();lockRelease=null;}throw e;}
 started=true;hidden('bibGate18');hidden('bibApp18',false);$('bibIdentity18').textContent=user.email+' · '+member.role;hidden('bibAdmin18',member.role!=='admin');$('bibExportCloud18').disabled=!cloud; $('bibSyncNow18').disabled=!cloud;
 $('bibCatalog18').hidden=member.role!=='admin';try{await catalogLoad183()}catch{}
-const script=document.createElement('script');script.src='./app18.js?v=19.0.3';script.onerror=()=>{msg('App non caricata. Riapri con internet.');};document.body.appendChild(script);
+const script=document.createElement('script');script.src='./app18.js?v=19.0.4';script.onerror=()=>{msg('App non caricata. Riapri con internet.');};document.body.appendChild(script);
 }
 // Special case: a test probe may be replaced only after explicit user confirmation.
 // Personal Garmin bridge; no Garmin secrets or bearer tokens exposed to the UI.
@@ -255,7 +255,19 @@ $('catForm183').onsubmit=e=>{
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&started){catalogLoad183().catch(()=>{});if(cloud&&syncAgain1831&&navigator.onLine)void sync();}});
 window.addEventListener('online',()=>{if(started)catalogLoad183().catch(()=>{});});
 
-window.BIB18={version:'19.0.3',confirmProfileSaved:confirmProfileSaved1841,openAccount(){if(!started||accessDenied)return;hidden('bibAccount18',false);task(async()=>{await updatePrivacy();if(member.role==='admin'){await members();$('bibCatalog18').hidden=false;if($('catDetails183').open)await catalogOpen183();}else $('bibCatalog18').hidden=true;});}};
+// 19.0.4: verify the current diary before a web reload, without requiring a personal-journey profile.
+async function confirmUpdateSaved1904(){
+ if(!started||accessDenied||changedElsewhere)return 'pending';
+ if(!cloud)return 'local';
+ if(conflict||!navigator.onLine)return 'pending';
+ let timer1904;
+ try{const done=await Promise.race([sync().then(()=>true),new Promise(resolve=>timer1904=setTimeout(()=>resolve(false),15000))]);
+ if(!done||!started||!cloud||conflict||changedElsewhere||accessDenied)return 'pending';
+ const d=localData(),m=meta();if(!d||!m||!isDiary(currentRow)||String(currentRow.revision)!==String(m.revision))return 'pending';
+ const h=await hash(d);return m.hash===h&&await hash(currentRow.payload.data)===h?'cloud':'pending';
+ }catch{return 'pending'}finally{clearTimeout(timer1904)}
+}
+window.BIB18={version:'19.0.4',confirmProfileSaved:confirmProfileSaved1841,confirmUpdateSaved:confirmUpdateSaved1904,openAccount(){if(!started||accessDenied)return;hidden('bibAccount18',false);task(async()=>{await updatePrivacy();if(member.role==='admin'){await members();$('bibCatalog18').hidden=false;if($('catDetails183').open)await catalogOpen183();}else $('bibCatalog18').hidden=true;});}};
 $('bibLogin18').onclick=()=>task(async()=>{check(await client.auth.signInWithPassword({email:$('bibEmail18').value.trim(),password:$('bibPass18').value}));$('bibPass18').value='';await enter()});
 function passwordOK(p){if(p.length<12||!/[A-Z]/.test(p)||!/[a-z]/.test(p)||!/[0-9]/.test(p)||!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?`~]/.test(p))throw Error('Usa almeno 12 caratteri, con maiuscola, minuscola, numero e simbolo.');}
 $('bibSignup18').onclick=()=>task(async()=>{const p=$('bibPass18').value;passwordOK(p);if(!$('bibAdult18').checked)throw Error('Conferma di essere maggiorenne e di aver letto l’informativa.');check(await client.auth.signUp({email:$('bibEmail18').value.trim(),password:p,options:{emailRedirectTo:URL18}}));$('bibPass18').value='';gateMsg('Se l’iscrizione è disponibile, riceverai una email di conferma. Controlla anche lo spam.')});
